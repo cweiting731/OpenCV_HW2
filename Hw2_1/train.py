@@ -32,60 +32,7 @@ import matplotlib.pyplot as plt
 # 作業 1.1 指定 torchsummary.summary()
 # pip install torchsummary
 from torchsummary import summary
-
-
-# -----------------------------
-# 1) LeNet-5 from scratch
-# -----------------------------
-class LeNet5(nn.Module):
-    """
-    LeNet-5 (classic) - adapted for MNIST
-    Input: (N, 1, 32, 32)
-    Conv5x5 no padding -> AvgPool2 -> Conv5x5 no padding -> AvgPool2 -> FC -> FC -> FC(10)
-
-    你投影片上的範例架構大致會長這樣：
-        Conv2d(1, 6, kernel=5) -> AvgPool -> Conv2d(6, 16, kernel=5) -> AvgPool -> FC120 -> FC84 -> FC10
-    """
-
-    def __init__(self, activation: str = "relu"):
-        super().__init__()
-
-        if activation.lower() == "relu":
-            act = nn.ReLU()
-        elif activation.lower() == "sigmoid":
-            act = nn.Sigmoid()
-        else:
-            raise ValueError("activation must be 'relu' or 'sigmoid'")
-
-        # Feature extractor: Conv + Pool blocks
-        self.features = nn.Sequential(
-            nn.Conv2d(in_channels=1, out_channels=6, kernel_size=5, stride=1, padding=0),
-            act,
-            nn.AvgPool2d(kernel_size=2, stride=2),
-
-            nn.Conv2d(in_channels=6, out_channels=16, kernel_size=5, stride=1, padding=0),
-            act,
-            nn.AvgPool2d(kernel_size=2, stride=2),
-        )
-
-        # After conv/pool:
-        # 32x32
-        # conv5 -> 28x28, pool -> 14x14
-        # conv5 -> 10x10, pool -> 5x5
-        # channel=16 => 16*5*5 = 400
-        self.classifier = nn.Sequential(
-            nn.Linear(16 * 5 * 5, 120),
-            act,
-            nn.Linear(120, 84),
-            act,
-            nn.Linear(84, 10),
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.features(x)
-        x = x.view(x.size(0), -1)  # flatten
-        x = self.classifier(x)
-        return x
+from models import LeNet5
 
 
 # -----------------------------
@@ -186,6 +133,7 @@ def plot_and_save_curves(
     plt.plot(history["train_loss"], label="Train Loss")
     plt.plot(history["val_loss"], label="Val Loss")
     plt.title("Loss Curve")
+    plt.ylim(0, 2)
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
     plt.legend()
@@ -195,6 +143,7 @@ def plot_and_save_curves(
     plt.plot(history["train_acc"], label="Train Acc")
     plt.plot(history["val_acc"], label="Val Acc")
     plt.title("Accuracy Curve")
+    plt.ylim(0, 1)
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.legend()
@@ -237,7 +186,7 @@ def main():
         train_transform = transforms.Compose([
             transforms.Resize((32, 32)),
             transforms.RandomRotation(degrees=15),
-            # transforms.RandomHorizontalFlip(p=0.5),  # 可開，但對某些數字可能不利
+            transforms.RandomHorizontalFlip(p=0.5),  # 可開，但對某些數字可能不利
             transforms.ToTensor(),
             transforms.Normalize((0.1307,), (0.3081,))
         ])
