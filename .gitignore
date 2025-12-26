@@ -1,0 +1,33 @@
+# --- Python 相關 ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# --- 深度學習資料與模型 ---
+# 助教規定不要包含原始資料集 (CIFAR-10)
+data/
+CIFAR-10/
+mnist/
+
+# 如果你的訓練日誌或暫存檔很大
+runs/
+.ipynb_checkpoints/
+
+# --- IDE 相關 ---
+.vscode/
+.idea/
+*.swp
+
+# --- 作業產出的臨時檔案 ---
+# 雖然要交訓練好的模型，但如果是過程中產出的測試權重可以忽略
+# temp_model.pth
+
+# --- 作業要求的圖表 (如果是程式產出的，有時不一定要進版控) ---
+# comparison_acc.png
+# comparison_loss.png
+
+*.pptx
