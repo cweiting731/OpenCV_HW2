@@ -186,7 +186,8 @@ def main():
         train_transform = transforms.Compose([
             transforms.Resize((32, 32)),
             transforms.RandomRotation(degrees=15),
-            transforms.RandomHorizontalFlip(p=0.5),  # 可開，但對某些數字可能不利
+            # transforms.RandomHorizontalFlip(),  # 可開，但對某些數字可能不利
+            # transforms.RandomVerticalFlip(),  # 小機率垂直翻轉
             transforms.ToTensor(),
             transforms.Normalize((0.1307,), (0.3081,))
         ])
