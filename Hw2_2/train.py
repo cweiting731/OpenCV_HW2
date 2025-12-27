@@ -24,13 +24,12 @@ os.makedirs(SAVE_DIR, exist_ok=True)
 # CIFAR-10 Dataset
 # =========================
 transform_train = transforms.Compose([
-    transforms.RandomCrop(32, padding=4),
     transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(15), # 增加旋轉
+    transforms.RandomAffine(0, shear=10, scale=(0.8, 1.2)), # 增加仿射變換
+    transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2), # 亮度顏色變化
     transforms.ToTensor(),
-    transforms.Normalize(
-        mean=(0.4914, 0.4822, 0.4465),
-        std=(0.2470, 0.2435, 0.2616)
-    ),
+    transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)) # CIFAR-10 標準差精確值
 ])
 
 
@@ -47,12 +46,19 @@ dataset = torchvision.datasets.CIFAR10(
 )
 
 # Train / Validation split (80% / 20%)
-train_size = int(0.8 * len(dataset))
-val_size = len(dataset) - train_size
-train_set, val_set = random_split(dataset, [train_size, val_size])
+# 讀取兩次 dataset
+full_train_dataset = torchvision.datasets.CIFAR10(root="./data", train=True, download=True, transform=transform_train)
+full_val_dataset = torchvision.datasets.CIFAR10(root="./data", train=True, download=True, transform=transform_test)
 
-# Validation 不做 augmentation
-val_set.dataset.transform = transform_test
+# 取得隨機索引
+indices = list(range(len(full_train_dataset)))
+train_size = int(0.8 * len(full_train_dataset))
+train_indices = indices[:train_size]
+val_indices = indices[train_size:]
+
+# 使用 Subset 分開包裝
+train_set = torch.utils.data.Subset(full_train_dataset, train_indices)
+val_set = torch.utils.data.Subset(full_val_dataset, val_indices)
 
 train_loader = DataLoader(train_set, batch_size=BATCH_SIZE, shuffle=True)
 val_loader = DataLoader(val_set, batch_size=BATCH_SIZE, shuffle=False)
@@ -78,7 +84,7 @@ model = model.to(DEVICE)
 # =========================
 # Loss & Optimizer
 # =========================
-criterion = nn.CrossEntropyLoss()
+criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
 optimizer = optim.SGD(
     model.parameters(),
     lr=0.1,
@@ -86,9 +92,10 @@ optimizer = optim.SGD(
     weight_decay=5e-4
 )
 
-scheduler = optim.lr_scheduler.MultiStepLR(
-    optimizer, milestones=[10, 15], gamma=0.1
+scheduler = optim.lr_scheduler.CosineAnnealingLR(
+    optimizer, T_max=EPOCHS
 )
+
 
 # 展示架構
 # print("device:", DEVICE)
